@@ -37,7 +37,10 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         *[
             origin.strip().rstrip("/")
-            for origin in os.getenv("FRONTEND_ORIGINS", "").split(",")
+            for origin in os.getenv(
+                "FRONTEND_ORIGINS",
+                "https://ai-career-intern-3.onrender.com",
+            ).split(",")
             if origin.strip()
         ],
     ],

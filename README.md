@@ -31,7 +31,7 @@ Deploy the backend and frontend as separate Render services.
 - **Environment:** Python 3
 - **Build Command:** `pip install -e .`
 - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Environment Variable:** `FRONTEND_ORIGINS` = the frontend's Render URL (for example, `https://your-app.onrender.com`)
+- **Environment Variable (optional):** `FRONTEND_ORIGINS` = a comma-separated list of frontend URLs; the deployed frontend URL is allowed by default
 
 ### Frontend static site
 
