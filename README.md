@@ -21,6 +21,27 @@ python -m uvicorn app.main:app --reload
 
 Open `http://127.0.0.1:8000/docs`.
 
+## Deploy on Render
+
+Deploy the backend and frontend as separate Render services.
+
+### Backend web service
+
+- **Root Directory:** `backend`
+- **Environment:** Python 3
+- **Build Command:** `pip install -e .`
+- **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Environment Variable:** `FRONTEND_ORIGINS` = the frontend's Render URL (for example, `https://your-app.onrender.com`)
+
+### Frontend static site
+
+- **Root Directory:** leave blank
+- **Build Command:** `npm install && npm run build`
+- **Publish Directory:** `dist`
+- **Environment Variable:** `VITE_API_URL` = the backend's Render URL (for example, `https://your-api.onrender.com`)
+
+Set `VITE_API_URL` before deploying the static site because Vite embeds it during the build. After both services are deployed, use their actual URLs in these settings and redeploy. The SQLite database is stored on the backend service's local filesystem, which Render may replace when the service is redeployed; configure persistent storage before relying on it for durable data.
+
 ## Configure Gemini
 
 If you do not already have a project-root `.env`, copy `.env.example` to create one; otherwise, add your key to the existing `GEMINI_API_KEY` entry without replacing the file. Create your own key in Google AI Studio. The backend loads this file; the key is never used in or sent from the browser. The default model is `gemini-3.5-flash-lite`; set `GEMINI_MODEL` in `.env` to select another model enabled for your key. Restart the API after changing configuration. The DSA practice runner and AI Speech Mock Interview work without Gemini; the interview's optional adaptive follow-ups use the backend coach endpoint when a server-side key is configured.
