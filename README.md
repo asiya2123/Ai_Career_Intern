@@ -21,26 +21,24 @@ python -m uvicorn app.main:app --reload
 
 Open `http://127.0.0.1:8000/docs`.
 
-## Deploy on Render
+## Deploy the complete app on Railway
 
-Deploy the backend and frontend as separate Render services.
+The root `Dockerfile` builds the Vite frontend and serves it from FastAPI in one web service. API requests stay on the same origin, and React Router paths such as `/dashboard` serve the app entry point.
 
-### Backend web service
+1. Create a Railway project and deploy this GitHub repository.
+2. Railway builds from the root `Dockerfile`; no frontend API URL is needed.
+3. Add a Railway volume mounted at `/data` and keep `DATABASE_PATH=/data/career_academy.db` so SQLite data survives redeploys.
+4. Add optional backend variables such as `GEMINI_API_KEY`, `GEMINI_MODEL`, and the `SMTP_*` settings in Railway.
 
-- **Root Directory:** `backend`
-- **Environment:** Python 3
-- **Build Command:** `pip install -e .`
-- **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Environment Variable (optional):** `FRONTEND_ORIGINS` = a comma-separated list of frontend URLs; the deployed frontend URL is allowed by default
+The new deployment starts with a fresh SQLite database; existing Render data is not transferred automatically. Keep the current Render services until the new deployment and any required data migration are verified.
 
-### Frontend static site
+### Deploy on Render as separate services
 
-- **Root Directory:** leave blank
-- **Build Command:** `npm install && npm run build`
-- **Publish Directory:** `dist`
-- **Environment Variable:** `VITE_API_URL` = the backend's Render URL (for example, `https://your-api.onrender.com`)
+Render can also host the backend and frontend separately:
 
-Set `VITE_API_URL` before deploying the static site because Vite embeds it during the build. After both services are deployed, use their actual URLs in these settings and redeploy. The SQLite database is stored on the backend service's local filesystem, which Render may replace when the service is redeployed; configure persistent storage before relying on it for durable data.
+- Backend root directory: `backend`; build command: `pip install -e .`; start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+- Frontend build command: `npm install && npm run build`; publish directory: `dist`; set `VITE_API_URL` to the backend URL.
+- Add a Static Site rewrite from `/*` to `/index.html` for React Router routes.
 
 ## Configure Gemini
 

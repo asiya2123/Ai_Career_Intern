@@ -16,7 +16,7 @@ import {
 import { SAMPLE_PROFILES, loadJobProfiles } from './interview/profiles';
 import { saveCalendarActivity } from './calendar/api';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
 const INTERVIEW_TYPES = ['Technical', 'HR/Behavioral', 'Mixed'];
 const VOICE_PREFERENCES = ['samantha', 'google uk english female', 'zira', 'aria', 'jenny', 'karen', 'tessa', 'victoria'];
 

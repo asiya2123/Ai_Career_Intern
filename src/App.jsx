@@ -15,7 +15,7 @@ import CalendarPage, { CalendarActivityDetailPage, DashboardCalendarWidget } fro
 import { handleUnauthorized } from './auth';
 import { saveCalendarActivity } from './calendar/api';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
 const TOPIC_CHART_COLORS = ['#6554d2', '#20a779', '#e39a36', '#4285d4', '#d45e7a', '#8a62c7', '#1d9eae', '#bb6b37', '#5b7f3b', '#bf4dce'];
 const DsaCodeEditor = lazy(() => import('./DSACodeEditor'));
 const ThemeContext = createContext(null);

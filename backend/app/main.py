@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from passlib.context import CryptContext
 from pydantic import BaseModel, EmailStr, Field, ValidationError
 
@@ -50,8 +51,13 @@ app.add_middleware(
 )
 
 password_context = CryptContext(schemes=["argon2"], deprecated="auto")
-DATABASE_PATH = Path(__file__).resolve().parent.parent / "career_academy.db"
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+DATABASE_PATH = Path(
+    os.getenv(
+        "DATABASE_PATH",
+        str(Path(__file__).resolve().parent.parent / "career_academy.db"),
+    )
+)
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 logger = logging.getLogger(__name__)
 
@@ -4059,3 +4065,26 @@ async def stop_calendar_reminder_worker():
         except asyncio.CancelledError:
             pass
         _calendar_worker_task = None
+
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "dist"
+FRONTEND_INDEX = FRONTEND_DIR / "index.html"
+
+
+@app.get("/{path:path}", include_in_schema=False)
+async def serve_frontend(path: str):
+    if path == "api" or path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    frontend_root = FRONTEND_DIR.resolve()
+    requested_file = (FRONTEND_DIR / path).resolve()
+    try:
+        requested_file.relative_to(frontend_root)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    if requested_file.is_file():
+        return FileResponse(requested_file)
+    if FRONTEND_INDEX.is_file():
+        return FileResponse(FRONTEND_INDEX)
+    raise HTTPException(status_code=404, detail="Not Found")
